@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "432279270734",
+    "project_id": "nex-ride-2db31",
+    "storage_bucket": "nex-ride-2db31.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:432279270734:android:c193f53a1a71a92ff4da1f",
+        "android_client_info": {
+          "package_name": "com.ainnovate.nex_ride"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQ6hE2QrzT-jf21AIQIm7Tc0RKgQyjeRc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
