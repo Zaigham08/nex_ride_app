@@ -1,15 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../app/routes/app_routes.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/location/location_permission.dart';
 import '../../../../core/location/location_service.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/websocket/websocket_events.dart';
 import '../../../../core/websocket/websocket_manager.dart';
+import '../../../../shared/widgets/location_permission_feedback.dart';
 import '../../../locations/domain/entities/location_entity.dart';
 import '../../../locations/domain/entities/route_entity.dart';
 import '../../../locations/domain/repositories/location_repository.dart';
@@ -62,6 +65,7 @@ class RiderRideController extends GetxController {
   final errorMessage = ''.obs;
 
   StreamSubscription? _wsSubscription;
+  final mapController = MapController();
 
   @override
   void onInit() {
@@ -77,26 +81,50 @@ class RiderRideController extends GetxController {
     super.onClose();
   }
 
-  Future<void> initCurrentLocation() async {
+  Future<LatLng?> initCurrentLocation({
+    bool setPickup = true,
+    bool recenterMap = true,
+  }) async {
     isLoadingLocation.value = true;
     try {
+      final permission = await _locationService.checkPermissions();
+      if (permission != LocationPermissionState.granted) {
+        final message = locationPermissionMessage(permission);
+        if (Get.context != null && message != null) {
+          Get.snackbar(
+            'Location Unavailable',
+            message,
+            mainButton: locationPermissionSettingsAction(permission),
+            backgroundColor: Colors.black87,
+            colorText: Colors.white,
+          );
+        }
+        return null;
+      }
+
       final pos = await _locationService.getCurrentPosition();
       debugPrint('RiderRideController: Current position: $pos');
-      if (pos != null) {
-        final latLng = LatLng(pos.latitude, pos.longitude);
-        currentPosition.value = latLng;
+      if (pos == null) return null;
 
-        // Automatically set pickup as current position
-        if (pickupLocation.value == null) {
-          final loc = await _locationRepository.reverseGeocode(
-            lat: pos.latitude,
-            lon: pos.longitude,
-          );
-          pickupLocation.value = loc;
-        }
+      final latLng = LatLng(pos.latitude, pos.longitude);
+      currentPosition.value = latLng;
+
+      if (recenterMap) {
+        mapController.move(latLng, 15.0);
       }
+
+      if (pickupLocation.value == null && setPickup) {
+        final loc = await _locationRepository.reverseGeocode(
+          lat: pos.latitude,
+          lon: pos.longitude,
+        );
+        pickupLocation.value = loc;
+      }
+
+      return latLng;
     } catch (e) {
       debugPrint('RiderRideController: Location error: $e');
+      return null;
     } finally {
       isLoadingLocation.value = false;
     }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
+
 import '../../../../app/routes/app_routes.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -26,11 +27,17 @@ class DriverActiveRidePage extends GetView<DriverController> {
             final driverPos = controller.currentPosition.value;
 
             return MapViewWidget(
-              initialCenter: ride?.pickup.latLng ??
-                  const LatLng(AppConstants.defaultLat, AppConstants.defaultLon),
+              initialCenter:
+                  ride?.pickup.latLng ??
+                  const LatLng(
+                    AppConstants.defaultLat,
+                    AppConstants.defaultLon,
+                  ),
               pickupLocation: ride?.pickup.latLng,
               destinationLocation: ride?.destination.latLng,
+              currentLocation: driverPos,
               driverLocation: driverPos,
+              onRecenter: controller.refreshCurrentLocation,
             );
           }),
 
@@ -55,7 +62,8 @@ class DriverActiveRidePage extends GetView<DriverController> {
                   ],
                 ),
                 child: Obx(() {
-                  final status = controller.activeDriverRide.value?.status ??
+                  final status =
+                      controller.activeDriverRide.value?.status ??
                       AppConstants.statusDriverSelected;
                   return Row(
                     mainAxisSize: MainAxisSize.min,
@@ -176,8 +184,11 @@ class DriverActiveRidePage extends GetView<DriverController> {
             // Pickup & Destination
             Row(
               children: [
-                const Icon(Icons.location_on_rounded,
-                    color: AppColors.pickupPin, size: 20),
+                const Icon(
+                  Icons.location_on_rounded,
+                  color: AppColors.pickupPin,
+                  size: 20,
+                ),
                 const SizedBox(width: AppDimensions.sm),
                 Expanded(
                   child: Column(
@@ -200,8 +211,11 @@ class DriverActiveRidePage extends GetView<DriverController> {
             const SizedBox(height: AppDimensions.sm),
             Row(
               children: [
-                const Icon(Icons.location_pin,
-                    color: AppColors.destinationPin, size: 20),
+                const Icon(
+                  Icons.location_pin,
+                  color: AppColors.destinationPin,
+                  size: 20,
+                ),
                 const SizedBox(width: AppDimensions.sm),
                 Expanded(
                   child: Column(

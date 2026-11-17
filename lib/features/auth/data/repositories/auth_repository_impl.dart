@@ -96,39 +96,3 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 }
-
-class UserRepositoryImpl implements UserRepository {
-  final AuthRemoteDataSource _remoteDataSource;
-
-  UserRepositoryImpl(this._remoteDataSource);
-
-  @override
-  Future<UserEntity> getMyProfile() async {
-    final model = await _remoteDataSource.getUsersMe();
-    return model.toEntity();
-  }
-
-  @override
-  Future<UserEntity> updateProfile({
-    String? fullName,
-    String? phoneNumber,
-    String? profileImageUrl,
-    String? role,
-  }) async {
-    final model = await _remoteDataSource.updateProfile(
-      UserUpdateRequestModel(
-        fullName: fullName,
-        phoneNumber: phoneNumber,
-        profileImageUrl: profileImageUrl,
-        role: role,
-      ),
-    );
-    return model.toEntity();
-  }
-
-  @override
-  Future<UserEntity> getUserById(String userId) async {
-    final model = await _remoteDataSource.getUserById(userId);
-    return model.toEntity();
-  }
-}

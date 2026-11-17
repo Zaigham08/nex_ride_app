@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
+
 import '../../../../app/routes/app_routes.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -27,12 +28,21 @@ class ActiveRidePage extends GetView<RiderRideController> {
             final driverPos = controller.driverLivePosition.value;
 
             return MapViewWidget(
-              initialCenter: ride?.pickup.latLng ??
-                  const LatLng(AppConstants.defaultLat, AppConstants.defaultLon),
+              initialCenter:
+                  ride?.pickup.latLng ??
+                  const LatLng(
+                    AppConstants.defaultLat,
+                    AppConstants.defaultLon,
+                  ),
               pickupLocation: ride?.pickup.latLng,
               destinationLocation: ride?.destination.latLng,
+              currentLocation: controller.currentPosition.value,
               driverLocation: driverPos,
               routePoints: controller.routeEntity.value?.polylinePoints,
+              onRecenter: () => controller.initCurrentLocation(
+                setPickup: false,
+                recenterMap: false,
+              ),
             );
           }),
 
@@ -57,7 +67,8 @@ class ActiveRidePage extends GetView<RiderRideController> {
                   ],
                 ),
                 child: Obx(() {
-                  final status = controller.activeRide.value?.status ??
+                  final status =
+                      controller.activeRide.value?.status ??
                       AppConstants.statusDriverSelected;
                   return Row(
                     mainAxisSize: MainAxisSize.min,
@@ -143,10 +154,7 @@ class ActiveRidePage extends GetView<RiderRideController> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Agreed Fare',
-                      style: AppTextStyles.labelSmall,
-                    ),
+                    Text('Agreed Fare', style: AppTextStyles.labelSmall),
                     Text(
                       Formatters.formatFare(
                         ride.finalAgreedFare ?? ride.riderProposedFare,
@@ -170,8 +178,11 @@ class ActiveRidePage extends GetView<RiderRideController> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.directions_car_rounded,
-                          size: 18, color: AppColors.textSecondary),
+                      const Icon(
+                        Icons.directions_car_rounded,
+                        size: 18,
+                        color: AppColors.textSecondary,
+                      ),
                       const SizedBox(width: AppDimensions.xs),
                       Text(
                         ride.vehicleCategory,
@@ -191,8 +202,11 @@ class ActiveRidePage extends GetView<RiderRideController> {
             // Pickup & Destination info
             Row(
               children: [
-                const Icon(Icons.location_on_rounded,
-                    color: AppColors.pickupPin, size: 20),
+                const Icon(
+                  Icons.location_on_rounded,
+                  color: AppColors.pickupPin,
+                  size: 20,
+                ),
                 const SizedBox(width: AppDimensions.sm),
                 Expanded(
                   child: Text(
@@ -207,8 +221,11 @@ class ActiveRidePage extends GetView<RiderRideController> {
             const SizedBox(height: AppDimensions.sm),
             Row(
               children: [
-                const Icon(Icons.location_pin,
-                    color: AppColors.destinationPin, size: 20),
+                const Icon(
+                  Icons.location_pin,
+                  color: AppColors.destinationPin,
+                  size: 20,
+                ),
                 const SizedBox(width: AppDimensions.sm),
                 Expanded(
                   child: Text(

@@ -23,11 +23,14 @@ class LocationServiceImpl implements LocationService {
   @override
   Future<Position?> getCurrentPosition() async {
     try {
-      final perm = await checkPermissions();
-      debugPrint('LocationService: Permission state: ${perm.name}');
-      if (perm != LocationPermissionState.granted) {
-        return null;
-      }
+      // final perm = await checkPermissions();
+      // debugPrint('LocationService: Permission state: ${perm.name}');
+      // if (perm != LocationPermissionState.granted) {
+      //   debugPrint(
+      //     'LocationService: Shit, permission not granted, returning null',
+      //   );
+      //   return null;
+      // }
 
       return await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(

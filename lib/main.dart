@@ -9,6 +9,6 @@ void main() async {
   await FirebaseInitializer.initialize();
 
   // Warm up backend on first launch
-  AppInitializer.warmUpBackend();
+  await AppInitializer.warmUpBackend();
   runApp(const NexRideApp());
 }

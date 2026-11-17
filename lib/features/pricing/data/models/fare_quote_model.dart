@@ -37,7 +37,23 @@ class FareQuoteModel {
   });
 
   factory FareQuoteModel.fromJson(Map<String, dynamic> json) {
-    final pricingJson = json['pricing'] as Map<String, dynamic>? ?? {};
+    // The backend wraps actual data under 'data' key
+    final data = json['data'] as Map<String, dynamic>? ?? json;
+
+    // Parse pricing (fare) details
+    final fareJson = data['fare'] as Map<String, dynamic>? ?? {};
+
+    // Build a temporary route map for RouteModel parsing
+    final routeMap = <String, dynamic>{
+      'distance': data['distance'],
+      'duration': data['duration'],
+      'geometry': data['route_geometry'],
+    };
+
+    RouteModel? routeModel;
+    if (routeMap['geometry'] != null) {
+      routeModel = RouteModel.fromJson(routeMap);
+    }
 
     DateTime parseDate(dynamic val) {
       if (val is String) {
@@ -46,47 +62,30 @@ class FareQuoteModel {
       return DateTime.now();
     }
 
-    RouteModel? routeModel;
-    if (json['route'] is Map<String, dynamic>) {
-      routeModel = RouteModel.fromJson(json['route'] as Map<String, dynamic>);
-    }
-
     return FareQuoteModel(
-      quoteId: json['quote_id'] as String? ?? '',
-      riderUid: json['rider_uid'] as String? ?? '',
-      pickupAddress: json['pickup_address'] as String? ?? '',
-      pickupLatitude: (json['pickup_latitude'] as num?)?.toDouble() ??
-          (json['pickup'] is Map
-              ? (json['pickup']['latitude'] as num?)?.toDouble() ?? 0.0
-              : 0.0),
-      pickupLongitude: (json['pickup_longitude'] as num?)?.toDouble() ??
-          (json['pickup'] is Map
-              ? (json['pickup']['longitude'] as num?)?.toDouble() ?? 0.0
-              : 0.0),
-      destinationAddress: json['destination_address'] as String? ?? '',
-      destinationLatitude: (json['destination_latitude'] as num?)?.toDouble() ??
-          (json['destination'] is Map
-              ? (json['destination']['latitude'] as num?)?.toDouble() ?? 0.0
-              : 0.0),
-      destinationLongitude: (json['destination_longitude'] as num?)?.toDouble() ??
-          (json['destination'] is Map
-              ? (json['destination']['longitude'] as num?)?.toDouble() ?? 0.0
-              : 0.0),
-      vehicleCategory: json['vehicle_category'] as String? ?? 'STANDARD',
+      quoteId: data['quote_id'] as String? ?? '',
+      riderUid: data['rider_uid'] as String? ?? '',
+      pickupAddress: data['pickup_address'] as String? ?? '',
+      pickupLatitude: (data['pickup']?['latitude'] as num?)?.toDouble() ?? 0.0,
+      pickupLongitude: (data['pickup']?['longitude'] as num?)?.toDouble() ?? 0.0,
+      destinationAddress: data['destination_address'] as String? ?? '',
+      destinationLatitude: (data['destination']?['latitude'] as num?)?.toDouble() ?? 0.0,
+      destinationLongitude: (data['destination']?['longitude'] as num?)?.toDouble() ?? 0.0,
+      vehicleCategory: data['vehicle_category'] as String? ?? 'STANDARD',
       route: routeModel,
       pricing: FarePricingDetails(
-        currency: pricingJson['currency'] as String? ?? 'PKR',
-        recommendedFare: (pricingJson['recommended_fare'] as num?)?.round() ?? 0,
-        minimumAllowedFare:
-            (pricingJson['minimum_allowed_fare'] as num?)?.round() ?? 0,
-        maximumAllowedFare:
-            (pricingJson['maximum_allowed_fare'] as num?)?.round() ?? 0,
-        adjustmentStep:
-            (pricingJson['adjustment_step'] as num?)?.round() ?? 10,
+        currency: fareJson['currency'] as String? ?? 'PKR',
+        recommendedFare: (fareJson['recommended'] as num?)?.round() ??
+            (fareJson['recommended_fare'] as num?)?.round() ?? 0,
+        minimumAllowedFare: (fareJson['minimum_allowed'] as num?)?.round() ??
+            (fareJson['minimum_allowed_fare'] as num?)?.round() ?? 0,
+        maximumAllowedFare: (fareJson['maximum_allowed'] as num?)?.round() ??
+            (fareJson['maximum_allowed_fare'] as num?)?.round() ?? 0,
+        adjustmentStep: (fareJson['adjustment_step'] as num?)?.round() ?? 10,
       ),
-      createdAt: parseDate(json['created_at']),
-      expiresAt: parseDate(json['expires_at']),
-      consumed: json['consumed'] as bool? ?? false,
+      createdAt: parseDate(data['created_at']),
+      expiresAt: parseDate(data['expires_at']),
+      consumed: data['consumed'] as bool? ?? false,
     );
   }
 

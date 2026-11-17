@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
+
 import '../../../../app/routes/app_routes.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -28,10 +29,15 @@ class DriverDashboardPage extends GetView<DriverController> {
           // 1. Map View
           Obx(
             () => MapViewWidget(
-              initialCenter: controller.currentPosition.value ??
-                  const LatLng(AppConstants.defaultLat, AppConstants.defaultLon),
+              initialCenter:
+                  controller.currentPosition.value ??
+                  const LatLng(
+                    AppConstants.defaultLat,
+                    AppConstants.defaultLon,
+                  ),
               currentLocation: controller.currentPosition.value,
               driverLocation: controller.currentPosition.value,
+              onRecenter: controller.refreshCurrentLocation,
             ),
           ),
 
@@ -48,15 +54,17 @@ class DriverDashboardPage extends GetView<DriverController> {
                   Obx(
                     () => Material(
                       elevation: 4,
-                      borderRadius:
-                          BorderRadius.circular(AppDimensions.radiusFull),
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radiusFull,
+                      ),
                       color: controller.isOnline.value
                           ? AppColors.primary
                           : AppColors.secondary,
                       child: InkWell(
                         onTap: controller.toggleOnline,
-                        borderRadius:
-                            BorderRadius.circular(AppDimensions.radiusFull),
+                        borderRadius: BorderRadius.circular(
+                          AppDimensions.radiusFull,
+                        ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: AppDimensions.md,
@@ -208,13 +216,11 @@ class DriverDashboardPage extends GetView<DriverController> {
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.disabled.withAlpha(50),
-                        borderRadius:
-                            BorderRadius.circular(AppDimensions.radiusSm),
+                        borderRadius: BorderRadius.circular(
+                          AppDimensions.radiusSm,
+                        ),
                       ),
-                      child: Text(
-                        'Offline',
-                        style: AppTextStyles.labelSmall,
-                      ),
+                      child: Text('Offline', style: AppTextStyles.labelSmall),
                     ),
                 ],
               ),
@@ -267,8 +273,7 @@ class DriverDashboardPage extends GetView<DriverController> {
                 return const EmptyStateView(
                   icon: Icons.radar_rounded,
                   title: 'Searching for requests...',
-                  subtitle:
-                      'Rider requests within your radius will appear here in real time.',
+                  subtitle: 'Rider requests within your radius will appear here in real time.',
                 );
               }
 
@@ -297,11 +302,7 @@ class DriverDashboardPage extends GetView<DriverController> {
         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
         border: Border.all(color: AppColors.border),
         boxShadow: const [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 8,
-            offset: Offset(0, 3),
-          ),
+          BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 3)),
         ],
       ),
       child: Column(
@@ -332,17 +333,16 @@ class DriverDashboardPage extends GetView<DriverController> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    Formatters.formatFare(ride.riderProposedFare,
-                        currency: ride.currency),
+                    Formatters.formatFare(
+                      ride.riderProposedFare,
+                      currency: ride.currency,
+                    ),
                     style: AppTextStyles.headingLarge.copyWith(
                       color: AppColors.primaryDark,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  Text(
-                    'Rider proposed',
-                    style: AppTextStyles.labelSmall,
-                  ),
+                  Text('Rider proposed', style: AppTextStyles.labelSmall),
                 ],
               ),
             ],
@@ -352,8 +352,11 @@ class DriverDashboardPage extends GetView<DriverController> {
           // Route info
           Row(
             children: [
-              const Icon(Icons.location_on_rounded,
-                  color: AppColors.pickupPin, size: 18),
+              const Icon(
+                Icons.location_on_rounded,
+                color: AppColors.pickupPin,
+                size: 18,
+              ),
               const SizedBox(width: AppDimensions.xs),
               Expanded(
                 child: Text(
@@ -368,8 +371,11 @@ class DriverDashboardPage extends GetView<DriverController> {
           const SizedBox(height: AppDimensions.xs),
           Row(
             children: [
-              const Icon(Icons.location_pin,
-                  color: AppColors.destinationPin, size: 18),
+              const Icon(
+                Icons.location_pin,
+                color: AppColors.destinationPin,
+                size: 18,
+              ),
               const SizedBox(width: AppDimensions.xs),
               Expanded(
                 child: Text(
@@ -396,7 +402,8 @@ class DriverDashboardPage extends GetView<DriverController> {
               const SizedBox(width: AppDimensions.md),
               Expanded(
                 child: PrimaryButton(
-                  text: 'Accept (${Formatters.formatFare(ride.riderProposedFare)})',
+                  text:
+                      'Accept (${Formatters.formatFare(ride.riderProposedFare)})',
                   height: 44,
                   onPressed: () {
                     controller.submitOffer(ride, ride.riderProposedFare);
@@ -414,69 +421,76 @@ class DriverDashboardPage extends GetView<DriverController> {
     int counterFare = ride.riderProposedFare + 50;
 
     Get.bottomSheet(
-      StatefulBuilder(builder: (context, setModalState) {
-        return Container(
-          padding: const EdgeInsets.all(AppDimensions.lg),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(AppDimensions.radiusXl),
+      StatefulBuilder(
+        builder: (context, setModalState) {
+          return Container(
+            padding: const EdgeInsets.all(AppDimensions.lg),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(AppDimensions.radiusXl),
+              ),
             ),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Submit Counteroffer', style: AppTextStyles.headingMedium),
-              const SizedBox(height: AppDimensions.xs),
-              Text(
-                'Rider proposed ${Formatters.formatFare(ride.riderProposedFare)}. What is your offer?',
-                style: AppTextStyles.bodyMedium,
-              ),
-              const SizedBox(height: AppDimensions.lg),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.remove_circle_outline_rounded,
-                        size: 32),
-                    onPressed: () {
-                      if (counterFare > ride.riderProposedFare) {
-                        setModalState(() {
-                          counterFare -= 10;
-                        });
-                      }
-                    },
-                  ),
-                  const SizedBox(width: AppDimensions.md),
-                  Text(
-                    Formatters.formatFare(counterFare),
-                    style: AppTextStyles.fareAmount.copyWith(
-                      color: AppColors.primaryDark,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('Submit Counteroffer', style: AppTextStyles.headingMedium),
+                const SizedBox(height: AppDimensions.xs),
+                Text(
+                  'Rider proposed ${Formatters.formatFare(ride.riderProposedFare)}. What is your offer?',
+                  style: AppTextStyles.bodyMedium,
+                ),
+                const SizedBox(height: AppDimensions.lg),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      icon: const Icon(
+                        Icons.remove_circle_outline_rounded,
+                        size: 32,
+                      ),
+                      onPressed: () {
+                        if (counterFare > ride.riderProposedFare) {
+                          setModalState(() {
+                            counterFare -= 10;
+                          });
+                        }
+                      },
                     ),
-                  ),
-                  const SizedBox(width: AppDimensions.md),
-                  IconButton(
-                    icon: const Icon(Icons.add_circle_outline_rounded, size: 32),
-                    onPressed: () {
-                      setModalState(() {
-                        counterFare += 10;
-                      });
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppDimensions.xl),
-              PrimaryButton(
-                text: 'Send Offer of ${Formatters.formatFare(counterFare)}',
-                onPressed: () {
-                  Get.back();
-                  controller.submitOffer(ride, counterFare);
-                },
-              ),
-            ],
-          ),
-        );
-      }),
+                    const SizedBox(width: AppDimensions.md),
+                    Text(
+                      Formatters.formatFare(counterFare),
+                      style: AppTextStyles.fareAmount.copyWith(
+                        color: AppColors.primaryDark,
+                      ),
+                    ),
+                    const SizedBox(width: AppDimensions.md),
+                    IconButton(
+                      icon: const Icon(
+                        Icons.add_circle_outline_rounded,
+                        size: 32,
+                      ),
+                      onPressed: () {
+                        setModalState(() {
+                          counterFare += 10;
+                        });
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppDimensions.xl),
+                PrimaryButton(
+                  text: 'Send Offer of ${Formatters.formatFare(counterFare)}',
+                  onPressed: () {
+                    Get.back();
+                    controller.submitOffer(ride, counterFare);
+                  },
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

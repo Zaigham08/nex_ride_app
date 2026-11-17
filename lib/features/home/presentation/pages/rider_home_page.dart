@@ -9,6 +9,7 @@ import '../../../../core/theme/app_dimensions.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/fare_selector.dart';
+import '../../../../shared/widgets/fare_selector_shimmer.dart';
 import '../../../../shared/widgets/map_view_widget.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../../../shared/widgets/vehicle_category_card.dart';
@@ -29,6 +30,7 @@ class RiderHomePage extends GetView<RiderRideController> {
           // 1. Interactive Map View
           Obx(
             () => MapViewWidget(
+              mapController: controller.mapController,
               initialCenter:
                   controller.currentPosition.value ??
                   const LatLng(
@@ -36,6 +38,10 @@ class RiderHomePage extends GetView<RiderRideController> {
                     AppConstants.defaultLon,
                   ),
               currentLocation: controller.currentPosition.value,
+              onRecenter: () => controller.initCurrentLocation(
+                setPickup: false,
+                recenterMap: false,
+              ),
               pickupLocation: controller.pickupLocation.value?.latLng,
               destinationLocation: controller.destinationLocation.value?.latLng,
               routePoints: controller.routeEntity.value?.polylinePoints,
@@ -148,7 +154,7 @@ class RiderHomePage extends GetView<RiderRideController> {
     return Container(
       width: double.infinity,
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.72,
+        maxHeight: MediaQuery.of(context).size.height * 0.6,
       ),
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -244,7 +250,7 @@ class RiderHomePage extends GetView<RiderRideController> {
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppDimensions.md,
-                    vertical: AppDimensions.sm,
+                    vertical: AppDimensions.xs,
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.background,
@@ -254,34 +260,28 @@ class RiderHomePage extends GetView<RiderRideController> {
                     children: [
                       const Icon(
                         Icons.route_rounded,
-                        size: 18,
+                        size: 20,
                         color: AppColors.textSecondary,
                       ),
                       const SizedBox(width: AppDimensions.sm),
                       Text(
                         Formatters.formatDistance(route.distanceMeters),
-                        style: AppTextStyles.labelMedium.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
+                        style: AppTextStyles.labelLarge,
                       ),
                       const SizedBox(width: AppDimensions.md),
                       const Icon(
                         Icons.access_time_rounded,
-                        size: 18,
+                        size: 20,
                         color: AppColors.textSecondary,
                       ),
                       const SizedBox(width: AppDimensions.sm),
                       Text(
                         Formatters.formatDuration(route.durationSeconds),
-                        style: AppTextStyles.labelMedium.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
+                        style: AppTextStyles.labelLarge,
                       ),
                       const Spacer(),
                       IconButton(
-                        icon: const Icon(Icons.refresh_rounded, size: 20),
+                        icon: const Icon(Icons.refresh_rounded, size: 22),
                         tooltip: 'Reset selection',
                         onPressed: controller.resetRideSelection,
                       ),
@@ -310,7 +310,7 @@ class RiderHomePage extends GetView<RiderRideController> {
                       return Padding(
                         padding: const EdgeInsets.only(right: AppDimensions.sm),
                         child: SizedBox(
-                          width: 200,
+                          width: 160,
                           child: VehicleCategoryCard(
                             category: cat,
                             isSelected: isSelected,
@@ -323,7 +323,10 @@ class RiderHomePage extends GetView<RiderRideController> {
                 ),
 
                 // Fare Recommendation & Adjustment
-                if (quote != null) ...[
+                if (controller.isLoadingQuote.value) ...[
+                  const SizedBox(height: AppDimensions.md),
+                  const FareSelectorShimmer(),
+                ] else if (quote != null) ...[
                   const SizedBox(height: AppDimensions.md),
                   FareSelector(
                     currentFare: controller.proposedFare.value,
@@ -333,18 +336,6 @@ class RiderHomePage extends GetView<RiderRideController> {
                     step: quote.pricing.adjustmentStep,
                     currency: quote.pricing.currency,
                     onFareChanged: controller.adjustFare,
-                  ),
-                ] else if (controller.isLoadingQuote.value) ...[
-                  const SizedBox(height: AppDimensions.md),
-                  const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(AppDimensions.md),
-                      child: CircularProgressIndicator(
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          AppColors.primary,
-                        ),
-                      ),
-                    ),
                   ),
                 ],
 

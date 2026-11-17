@@ -91,9 +91,10 @@ class MockOfferRepo implements OfferRepository {
 }
 
 class MockLocService implements LocationService {
+  LocationPermissionState permissionState = LocationPermissionState.granted;
+
   @override
-  Future<LocationPermissionState> checkPermissions() async =>
-      LocationPermissionState.granted;
+  Future<LocationPermissionState> checkPermissions() async => permissionState;
 
   @override
   Future<Position?> getCurrentPosition() async => null;
@@ -159,6 +160,15 @@ void main() {
       expect(controller.isOnline.value, isTrue);
 
       await controller.toggleOnline();
+      expect(controller.isOnline.value, isFalse);
+    });
+
+    test('does not go online when location access is unavailable', () async {
+      mockLoc.permissionState = LocationPermissionState.serviceDisabled;
+
+      await controller.toggleOnline();
+
+      expect(mockDriver.online, isFalse);
       expect(controller.isOnline.value, isFalse);
     });
 

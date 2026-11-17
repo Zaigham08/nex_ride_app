@@ -17,6 +17,7 @@ class MapViewWidget extends StatefulWidget {
   final List<LatLng>? nearbyDrivers;
   final List<LatLng>? routePoints;
   final ValueChanged<LatLng>? onTapLocation;
+  final Future<LatLng?> Function()? onRecenter;
   final MapController? mapController;
   final bool showRecenterButton;
   final bool showZoomControls;
@@ -35,6 +36,7 @@ class MapViewWidget extends StatefulWidget {
     this.nearbyDrivers,
     this.routePoints,
     this.onTapLocation,
+    this.onRecenter,
     this.mapController,
     this.showRecenterButton = true,
     this.showZoomControls = false,
@@ -46,6 +48,7 @@ class MapViewWidget extends StatefulWidget {
 
 class _MapViewWidgetState extends State<MapViewWidget> {
   late final MapController _mapController;
+  bool _isRecentering = false;
 
   @override
   void initState() {
@@ -53,10 +56,22 @@ class _MapViewWidgetState extends State<MapViewWidget> {
     _mapController = widget.mapController ?? MapController();
   }
 
-  void _recenter() {
-    final target =
-        widget.currentLocation ?? widget.pickupLocation ?? widget.initialCenter;
-    _mapController.move(target, 15.0);
+  Future<void> _recenter() async {
+    if (_isRecentering) return;
+
+    setState(() => _isRecentering = true);
+    try {
+      final target = widget.onRecenter != null
+          ? await widget.onRecenter!()
+          : widget.currentLocation;
+      if (mounted && target != null) {
+        _mapController.move(target, 15.0);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isRecentering = false);
+      }
+    }
   }
 
   void _zoomIn() {
@@ -241,8 +256,15 @@ class _MapViewWidgetState extends State<MapViewWidget> {
                   backgroundColor: Colors.white,
                   foregroundColor: AppColors.textPrimary,
                   elevation: 3,
-                  onPressed: _recenter,
-                  child: const Icon(Icons.my_location_rounded),
+                  onPressed: _isRecentering ? null : _recenter,
+                  tooltip: 'Center on my location',
+                  child: _isRecentering
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.my_location_rounded),
                 ),
               if (widget.showZoomControls) ...[
                 const SizedBox(height: AppDimensions.sm),

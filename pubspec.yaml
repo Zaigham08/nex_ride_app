@@ -17,7 +17,9 @@ dependencies:
   get: ^4.7.3
   intl: ^0.20.3
   latlong2: ^0.10.1
+  location: ^10.2.0
   web_socket_channel: ^3.0.3
+  shimmer: ^4.0.0
 
 dev_dependencies:
   flutter_test:

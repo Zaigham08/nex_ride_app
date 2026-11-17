@@ -17,14 +17,14 @@ class RouteModel {
   });
 
   factory RouteModel.fromJson(Map<String, dynamic> json) {
-    final distanceMeters = (json['distance_meters'] as num?)?.toDouble() ??
-        ((json['distance_km'] as num?)?.toDouble() ?? 0.0) * 1000;
-    final distanceKm = (json['distance_km'] as num?)?.toDouble() ??
+    final distanceMeters = (json['distance']?['meters'] as num?)?.toDouble() ??
+        ((json['distance']?['kilometers'] as num?)?.toDouble() ?? 0.0) * 1000;
+    final distanceKm = (json['distance']?['kilometers'] as num?)?.toDouble() ??
         (distanceMeters / 1000);
 
-    final durationSeconds = (json['duration_seconds'] as num?)?.toDouble() ??
-        ((json['duration_minutes'] as num?)?.toDouble() ?? 0.0) * 60;
-    final durationMinutes = (json['duration_minutes'] as num?)?.toDouble() ??
+    final durationSeconds = (json['duration']?['seconds'] as num?)?.toDouble() ??
+        ((json['duration']?['minutes'] as num?)?.toDouble() ?? 0.0) * 60;
+    final durationMinutes = (json['duration']?['minutes'] as num?)?.toDouble() ??
         (durationSeconds / 60);
 
     final points = <LatLng>[];

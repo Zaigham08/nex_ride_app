@@ -11,6 +11,7 @@ import '../../../../core/location/location_service.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/websocket/websocket_events.dart';
 import '../../../../core/websocket/websocket_manager.dart';
+import '../../../../shared/widgets/location_permission_feedback.dart';
 import '../../../offers/domain/entities/offer_entity.dart';
 import '../../../offers/domain/repositories/offer_repository.dart';
 import '../../../rides/data/models/ride_model.dart';
@@ -97,6 +98,26 @@ class DriverController extends GetxController {
       }
     } catch (e) {
       debugPrint('DriverController: checkForActiveDriverRide note: $e');
+    }
+  }
+
+  Future<LatLng?> refreshCurrentLocation() async {
+    try {
+      final permission = await _locationService.checkPermissions();
+      if (permission != LocationPermissionState.granted) {
+        _showLocationRequired(permission);
+        return null;
+      }
+
+      final position = await _locationService.getCurrentPosition();
+      if (position == null) return null;
+
+      final location = LatLng(position.latitude, position.longitude);
+      currentPosition.value = location;
+      return location;
+    } catch (e) {
+      debugPrint('DriverController: Current location error: $e');
+      return null;
     }
   }
 
@@ -198,16 +219,7 @@ class DriverController extends GetxController {
       } else {
         final permission = await _locationService.checkPermissions();
         if (permission != LocationPermissionState.granted) {
-          if (Get.context != null) {
-            Get.snackbar(
-              'Location Required',
-              permission == LocationPermissionState.serviceDisabled
-                  ? 'Turn on location services, then try again.'
-                  : 'Allow location access in app settings, then try again.',
-              backgroundColor: Colors.black87,
-              colorText: Colors.white,
-            );
-          }
+          _showLocationRequired(permission);
           return;
         }
 
@@ -397,5 +409,18 @@ class DriverController extends GetxController {
         );
       }
     }
+  }
+
+  void _showLocationRequired(LocationPermissionState permission) {
+    final message = locationPermissionMessage(permission);
+    if (Get.context == null || message == null) return;
+
+    Get.snackbar(
+      'Location Required',
+      message,
+      mainButton: locationPermissionSettingsAction(permission),
+      backgroundColor: Colors.black87,
+      colorText: Colors.white,
+    );
   }
 }

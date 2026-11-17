@@ -1,10 +1,12 @@
 import 'package:get/get.dart';
+
 import '../core/firebase/firebase_auth_service.dart';
 import '../core/location/location_service.dart';
 import '../core/network/dio_client.dart';
 import '../core/websocket/websocket_manager.dart';
 import '../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../features/auth/data/repositories/auth_repository_impl.dart';
+import '../features/auth/data/repositories/user_repository_impl.dart';
 import '../features/auth/domain/repositories/auth_repository.dart';
 import '../features/auth/presentation/controllers/auth_controller.dart';
 import '../features/drivers/data/datasources/driver_remote_data_source.dart';
@@ -41,10 +43,7 @@ class AppBinding extends Bindings {
       fenix: true,
     );
 
-    Get.lazyPut<LocationService>(
-      () => LocationServiceImpl(),
-      fenix: true,
-    );
+    Get.lazyPut<LocationService>(() => LocationServiceImpl(), fenix: true);
 
     Get.lazyPut<WebSocketManager>(
       () => WebSocketManagerImpl(authService: Get.find<FirebaseAuthService>()),
@@ -172,9 +171,7 @@ class RideHistoryBinding extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut<RideHistoryController>(
-      () => RideHistoryController(
-        rideRepository: Get.find<RideRepository>(),
-      ),
+      () => RideHistoryController(rideRepository: Get.find<RideRepository>()),
     );
   }
 }

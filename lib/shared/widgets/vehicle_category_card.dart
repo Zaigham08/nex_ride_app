@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimensions.dart';
@@ -74,8 +75,8 @@ class VehicleCategoryCard extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(
-          horizontal: AppDimensions.md,
-          vertical: AppDimensions.sm + 4,
+          horizontal: AppDimensions.sm + 2,
+          vertical: AppDimensions.sm,
         ),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primaryMuted : Colors.white,
@@ -110,7 +111,7 @@ class VehicleCategoryCard extends StatelessWidget {
                 size: 26,
               ),
             ),
-            const SizedBox(width: AppDimensions.md),
+            const SizedBox(width: AppDimensions.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,25 +119,41 @@ class VehicleCategoryCard extends StatelessWidget {
                 children: [
                   Text(
                     _getTitle(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.headingSmall.copyWith(
-                      color: isSelected ? AppColors.primaryDark : AppColors.textPrimary,
+                      color: isSelected
+                          ? AppColors.primaryDark
+                          : AppColors.textPrimary,
                     ),
                   ),
                   Text(
                     _getDescription(),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.bodySmall,
                   ),
                 ],
               ),
             ),
-            if (fareText != null)
-              Text(
-                fareText!,
-                style: AppTextStyles.labelLarge.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: isSelected ? AppColors.primaryDark : AppColors.textPrimary,
+            if (fareText != null) ...[
+              const SizedBox(width: AppDimensions.xs),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    fareText!,
+                    style: AppTextStyles.labelLarge.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: isSelected
+                          ? AppColors.primaryDark
+                          : AppColors.textPrimary,
+                    ),
+                  ),
                 ),
               ),
+            ],
           ],
         ),
       ),

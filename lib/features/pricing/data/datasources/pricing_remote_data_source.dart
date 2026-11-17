@@ -1,4 +1,5 @@
 import 'package:latlong2/latlong.dart';
+
 import '../../../../core/network/dio_client.dart';
 import '../models/fare_quote_model.dart';
 
@@ -28,10 +29,7 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
     final response = await _dioClient.post<FareQuoteModel>(
       '/pricing/quote',
       data: {
-        'pickup': {
-          'latitude': pickup.latitude,
-          'longitude': pickup.longitude,
-        },
+        'pickup': {'latitude': pickup.latitude, 'longitude': pickup.longitude},
         'pickup_address': ?pickupAddress,
         'destination': {
           'latitude': destination.latitude,

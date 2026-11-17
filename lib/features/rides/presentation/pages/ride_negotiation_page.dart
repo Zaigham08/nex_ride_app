@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimensions.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -39,8 +40,9 @@ class RideNegotiationPage extends GetView<RiderRideController> {
                       height: 28,
                       child: CircularProgressIndicator(
                         strokeWidth: 3,
-                        valueColor:
-                            AlwaysStoppedAnimation<Color>(AppColors.primaryDark),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          AppColors.primaryDark,
+                        ),
                       ),
                     ),
                     const SizedBox(width: AppDimensions.md),
@@ -146,14 +148,20 @@ class RideNegotiationPage extends GetView<RiderRideController> {
                 onPressed: () {
                   Get.defaultDialog(
                     title: 'Cancel Ride',
-                    middleText: 'Are you sure you want to cancel this ride request?',
+                    middleText:
+                        'Are you sure you want to cancel this ride request?',
                     textConfirm: 'Yes, Cancel',
                     textCancel: 'Keep Searching',
                     confirmTextColor: Colors.white,
                     buttonColor: AppColors.error,
                     onConfirm: () {
-                      Get.back();
-                      controller.cancelActiveRide(reason: 'Cancelled by rider');
+                      Get.back(); // Close the dialog
+
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        controller.cancelActiveRide(
+                          reason: 'Cancelled by rider',
+                        );
+                      });
                     },
                   );
                 },
